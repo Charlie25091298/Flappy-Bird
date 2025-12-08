@@ -1,6 +1,8 @@
 import pygame
-
-
+pygame.init()
+pipefrequency = 2000
+pipegap = 200
+last_pipe = pygame.time.get_ticks()-pipefrequency
 HEIGHT = 650
 WIDTH = 864
 TITLE = "Flappy Bird"
@@ -35,24 +37,57 @@ class Bird(pygame.sprite.Sprite) :
                     self.index = 0
                 self.image = self.animations[self.index]
                 
-            
+class Pipe(pygame.sprite.Sprite) :
+    def __init__(self,x,y,pos):
+        super().__init__()
+        self.image = pipe
+        self.rect = self.image.get_rect()
+        if pos == -1 :
+            self.rect.topleft = x,y
+        elif pos == 1 :
+            self.image = pygame.transform.flip(self.image,False,True)
+            self.rect.bottomleft = x,y
+
+
+        self.rect.x = x
+        self.rect.y = y
+    def update(self) :
+        self.rect.x -=1 
+        if self.rect.right < 0 :
+            self.kill()  
+        
+
+
 
 gameover = False        
 flying = False        
 birdsprite = Bird(300,300)
 spritegroup = pygame.sprite.Group()
 spritegroup.add(birdsprite)
+pipespritegroup = pygame.sprite.Group()
+
 groundx = 0
 groundy = 600
 run = True
 while run == True :
     screen.blit(background,(0,0))
     screen.blit(ground,(groundx,groundy))
-    groundx -=1
-    if groundx < -36 :
-        groundx = 0
+    if flying == True :
+        groundx -=0.5
+        if groundx < -36 :
+            groundx = 0
+        currenttime = pygame.time.get_ticks()
+        if currenttime - last_pipe >= pipefrequency :
+             bottompipe = Pipe(900,500,-1)
+             toppipe = Pipe(900,0,1)
+             pipespritegroup.add(bottompipe)
+             pipespritegroup.add(toppipe)
+             last_pipe = currenttime
+             
     spritegroup.draw(screen)
-    birdsprite.update()
+    pipespritegroup.draw(screen)
+    spritegroup.update()
+    pipespritegroup.update()
     for event in pygame.event.get() :
         if event.type == pygame.QUIT :
             run = False
