@@ -66,12 +66,15 @@ spritegroup = pygame.sprite.Group()
 spritegroup.add(birdsprite)
 pipespritegroup = pygame.sprite.Group()
 
-
+rb_rect = restartbutton.get_rect()
+rb_rect.topleft = 325,432
 groundx = 0
 groundy = 600
 run = True
 while run == True :
     screen.blit(background,(0,0))
+    if gameover == True :
+        screen.blit(restartbutton,(rb_rect.topleft))
     text = font.render(f"Score:{score}",True,"white") 
     screen.blit(text,(100,0))
     if flying == True :
@@ -96,7 +99,7 @@ while run == True :
     if pygame.sprite.groupcollide(spritegroup,pipespritegroup,False,False):
         gameover = True
     if birdsprite.rect.y >= 565 :
-        gamover = True
+        gameover = True
         flying = False
     if flying == True and len(pipespritegroup) > 0:    
         if birdsprite.rect.x == pipespritegroup.sprites()[0].rect.x :    
@@ -109,7 +112,13 @@ while run == True :
         if event.type == pygame.KEYDOWN :
             if event.key == pygame.K_SPACE and gameover == False :
                 birdsprite.velocity = -4  
-            
+        if event.type == pygame.MOUSEBUTTONDOWN and gameover == True :
+            birdsprite.rect.x = 300
+            birdsprite.rect.y = 300
+            score = 0
+            flying = False
+            gameover = False
+            pipespritegroup.empty() 
             
     pygame.display.update()
 
